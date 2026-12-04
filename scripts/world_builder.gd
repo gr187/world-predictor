@@ -119,6 +119,13 @@ static func build(world: Dictionary, host: Node) -> Dictionary:
 		var ch: String = cells[pos]
 		host._spawn_point_at(["s1_" + ch], _feet_pos(pos, 8.0))
 
+	# 인물: data/npcs.json에 글자가 등록된 것 (증언 단서는 대화로 얻는다)
+	var npcs: Variant = host.get("npcs_data")
+	if npcs is Dictionary and not (npcs as Dictionary).is_empty() and host.has_method("_spawn_npc_at"):
+		var npc_chars := "".join((npcs as Dictionary).keys())
+		for pos in WorldData.find_all(world, npc_chars):
+			host._spawn_npc_at(cells[pos], _feet_pos(pos, 11.0))
+
 	# 적, 귀환 장치
 	for pos in WorldData.find_all(world, "R"):
 		host._spawn_enemy_at("guard_robot", _feet_pos(pos, 10.0), ENEMY_PATROL)

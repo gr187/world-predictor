@@ -16,6 +16,7 @@
   - 이동 장치 4종(사다리 W/S, 크랭크 승강기 E, 스파크 구간, 전력 레버·전자문)과 맵 상태 규칙(전력 레버는 매 판 초기화, 지름길은 영구). 시험장: `godot --path game scenes/gym.tscn` (R로 새 판). 맵 제작 도구는 `scripts/level_kit.gd`. 설계는 `design/04_세계1_레벨_설계.md`
   - **연속 맵 조립**: 글자 격자 구역 파일(`data/world1/*.txt` + `world.json`)을 읽어 하나의 큰 맵으로 만든다(`world_data.gd`, `world_builder.gd`, 장면 `scenes/world1.tscn`). 지금은 거리 + 병원 두 구역. 도달 가능성 자동 검사(`world_nav.gd`). 승강기는 정류장에서 E로 부를 수 있음. 실행: `godot --path game scenes/world1.tscn`
   - **타이틀·인트로·조작 안내·일시정지·저장**: 프로젝트 기본 장면은 이제 `scenes/title.tscn`(시작하기/이어하기/조작 방법/종료). 새로 시작하면 인트로(상사 소개 3쪽) → 세계 1 → 처음 한 번 조작 안내. Esc로 일시정지(계속하기/조작 방법/처음 화면으로/게임 종료). 진행 상황은 `user://save.json`에 자동 저장(`save_game.gd`: 단서·표시·연결·카드·해금·등급·보급품·지름길·안내 확인 여부). 깨진 파일은 거부하고 안내. 타이틀을 거쳐 시작했을 때만 자동 저장이 켜지므로(`SaveGame.autosave_enabled`) 테스트와 `scenes/world1.tscn` 직접 실행은 저장하지 않는다.
+  - **대화 시스템**: 맵의 인물(노인 `O`, 간호사 `N`, `data/npcs.json`)에게 E로 말을 건다. 대화 파일은 `data/dialogue/*.dialogue`(Dialogue Manager 문법), 진행은 `dialogue_runner.gd`, 게임과의 연결은 `dialogue_bridge.gd`(`give_clue`, `has_clue`, `has_flag`, `set_permanent_flag`), 화면은 `dialogue_ui.gd`(옛 컴퓨터 창 모양, 글자가 하나씩 나옴, Enter 다음 / ↑↓·숫자 선택 / Esc 나가기). 대화 메뉴에 **[수첩의 단서를 보여 준다]**가 자동으로 붙고, 고른 단서의 `~ show_<단서id>` 분기(없으면 `~ show_default`)가 실행된다. 노인은 대화로 증언 단서 c를 주고 멈춘 차량(i)을 보여 주면 열쇠(영구 지름길 `elder_key`)를 준다. 간호사는 증언 단서 g를 주고 점검표(h)를 보여 주면 `nurse_trust`가 켜진다. 대화 규칙은 `dialogue_runner.gd` 맨 위 주석 참고.
   - 그래픽은 **보류 중**(사용자 결정). 방향만 정해 둠: Retro Diffusion은 유료라 쓰지 않고 직접 코드로 그린 도트를 쓴다. 사용자가 준 참고 이미지(겹겹이 쌓인 안개 낀 도시 배경, 밝은 배경 위 어두운 실루엣과 빛줄기, 옛 컴퓨터 창 모양 UI, 녹색 CRT, 보라·청록 도트 도시, 도트 초상화)를 분위기 기준으로 삼는다. 주인공은 그대로 따라 그리지 않는다. 폰트는 **Galmuri**(도트 한글, SIL OFL 1.1)로 바꾸기로 하고 `..\_external_review\galmuri\`에 받아 두었지만 **아직 적용 안 함**. `art/retro_diffusion_prompts.md`는 더 이상 쓰지 않는 초안.
   - `art/concepts/`에 출처를 모르는 그림 2개(`concept_street.png`, `concept_protagonists.png`, 2026-12-03 생성)가 저장소에 올라가지 않은 채로 있다.
 - 임시 처리 (스토리 확정 후 바꿀 것)
@@ -24,7 +25,9 @@
   - 조사 지점 16개를 테스트 맵에 일렬로 배치(실제 구역 배치는 레벨 단계에서)
   - 단서의 시점(사건 전/중/후)은 설계 문서에 명시가 없어 제가 임의로 지정함. 확인 필요.
 - 임시 처리 추가: 추론 결론 후보는 세계 1용만 있음. 화면 왼쪽 위의 "[F1] 징후 단계(임시)" 문구는 개발용이라 제품에서는 없애야 함.
-- 미착수: 대화(노인·간호사, 증거 제시), 나머지 5개 구역(단서 12개가 맵에 없음), 효과음·음악, 현실 거점(3D), 세계 2·3, 그래픽(보류)
+- 미착수: 나머지 5개 구역(단서 12개가 맵에 없음, 약탈범·방송국 직원 대화도 그때), 효과음·음악, 현실 거점(3D), 세계 2·3, 그래픽(보류)
+- 대화 파일(`.dialogue`)을 추가·수정하면 **먼저 `godot --headless --path game --import`를 한 번** 실행해야 한다(가져오기 결과는 저장소에 없어서 새로 받은 PC에서도 필요). 안 하면 대화 테스트가 실패한다.
+- 대화의 한계(임시): 인물마다 말투·초상화·표정 없음, 전투로 이어지는 선택(약탈범)은 아직 없음, 증거 제시는 단서 id별로 분기를 직접 써야 함.
 - **빌드(exe) 완료·검증됨**: `dist\세계 예측기.exe`(단일 파일 109MB)가 만들어지고 실행된다. 방법과 주의점은 `docs/BUILD.md`. 만든 뒤 `--headless -- --selfcheck`로 데이터·맵이 exe에 들어 있는지 확인한다(포함 설정을 빼면 맵이 빠져 점검이 실패함을 확인). 아이콘·파일 속성은 미적용(rcedit는 사용자 승인 후에만).
 
 ## 설계 문서
@@ -38,7 +41,7 @@
 - 실행 파일: `%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64.exe`
   - 콘솔판: 같은 폴더의 `..._win64_console.exe`
 - 게임 실행: `Godot_v4.7.2-stable_win64.exe --path game --windowed` (타이틀 화면부터 시작). 세계 1만 바로 보려면 끝에 `scenes/world1.tscn`, 장치 시험장은 `scenes/gym.tscn`.
-- 테스트(콘솔판, `--headless --path game -s tests/<이름>.gd`): test_player, test_surface, test_battle, test_battle_flow, test_battle_timer, test_clues, test_investigation_flow, test_analysis, test_report, test_mechanics, test_dialogue_addon, test_world, test_save, test_menus, test_selfcheck (15종, 확인 항목 482개)
+- 테스트(콘솔판, `--headless --path game -s tests/<이름>.gd`): test_player, test_surface, test_battle, test_battle_flow, test_battle_timer, test_clues, test_investigation_flow, test_analysis, test_report, test_mechanics, test_dialogue_addon, test_world, test_save, test_menus, test_selfcheck, test_dialogue (16종, 확인 항목 544개)
 - GitHub CLI: `C:\Program Files\GitHub CLI\gh.exe` (gr187로 로그인됨)
 - 유료 AI API는 사용 불가.
 
@@ -62,7 +65,7 @@
 1. **나머지 5개 구역 추가**(추천 다음 단계): 지하철, 물류센터(하역장), 배전소, 시청·방송국, 관측소를 같은 방식으로 `data/world1/`에 추가(구역 설계는 `design/04_세계1_레벨_설계.md` 4번). 아래쪽 구역은 거리 바닥 아래, 위쪽 구역은 시청·관측소. 전력 레버·전자문·스파크도 이때 실제로 쓰인다. 단서 16개를 모두 배치하고 `tests/test_world.gd`의 확인 대상 수를 갱신. 모두 만든 뒤 프로젝트 기본 장면을 `world1.tscn`으로 바꾸고 일렬 테스트 맵 관련 테스트를 정리.
 1-1. 보고서 힌트 문장을 실제 구역에 맞춰 다듬기(`data/clues.json`의 `hint`)
 2. (보류) 단서와 전투 징후 단계의 연결 규칙 — 사용자가 나중에 확정하기로 함
-3. 대화/선택: 생존자 증언 단서, 적과의 대화(싸움·대화·회피)
+3. (일부 완료) 대화: 노인·간호사 완료. 남은 것: 방송국 직원, 약탈범(싸움·거래·회피, 전투 연결), 보스급 관제관(대화로 기록 열람)
 4. 현실 거점(작은 3D 사무실), 물품 선택 (지금은 보고 화면 하나로 대체)
 5. 세계 2·3 콘텐츠 추가 (보고서용 원인 후보·추론 결론·단서·힌트 데이터 포함)
 6. 효과음(코드로 합성하면 무료)

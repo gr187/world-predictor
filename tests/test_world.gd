@@ -105,7 +105,13 @@ func _test_data() -> void:
 		clue_chars += WorldData.cell(w, pos.x, pos.y)
 	var sorted_chars: Array = clue_chars.split("")
 	sorted_chars.sort()
-	check("이 두 구역의 단서는 c, g, h, i", "".join(sorted_chars) == "cghi", clue_chars)
+	check("이 두 구역의 조사 지점 단서는 h, i (c, g는 인물에게 대화로 얻음)", "".join(sorted_chars) == "hi", clue_chars)
+	var npc_chars := ""
+	for pos in WorldData.find_all(w, "ON"):
+		npc_chars += WorldData.cell(w, pos.x, pos.y)
+	var npc_sorted: Array = npc_chars.split("")
+	npc_sorted.sort()
+	check("인물 2명: 노인(O), 간호사(N)", "".join(npc_sorted) == "NO", npc_chars)
 	check("승강기 정류장 ^ v 한 쌍", WorldData.find_all(w, "^").size() == 1 and WorldData.find_all(w, "v").size() == 1)
 	var up: Vector2i = WorldData.find_all(w, "^")[0]
 	var down: Vector2i = WorldData.find_all(w, "v")[0]
@@ -253,7 +259,7 @@ func _test_nav_real() -> void:
 	var world := WorldData.load_world(WORLD_PATH)
 	var nav = WorldNav.new(world)
 	var res: Dictionary = nav.analyze()
-	check("실제 맵: 확인 대상 7곳(단서 4, 귀환 장치, 승강기 정류장 2)", res["targets"] == 7, str(res["targets"]))
+	check("실제 맵: 확인 대상 7곳(단서 2, 인물 2, 귀환 장치, 승강기 정류장 2)", res["targets"] == 7, str(res["targets"]))
 	check("실제 맵: 시작 위치에서 모두 닿을 수 있음", res["missing"].is_empty(), str(res["missing"]))
 
 	# 사다리를 지우면 일부 구역이 갇히는지 (검사가 실제로 약점을 잡는지)
@@ -293,7 +299,8 @@ func _test_scene() -> void:
 	await _load_scene()
 	check("세계 1 장면에서 플레이어가 시작 위치(@)에 서 있음", player != null and absf(player.global_position.x - (4 * T + 8)) < 1.0, str(player.global_position))
 	check("플레이어가 바닥 위에 섬", player.is_on_floor())
-	check("조사 지점 4개(단서 c, g, h, i)", get_nodes_in_group("investigation").size() == 4)
+	check("조사 지점 2개(단서 h, i)", get_nodes_in_group("investigation").size() == 2)
+	check("인물 2명(노인, 간호사)", get_nodes_in_group("npc").size() == 2)
 	check("경비 로봇 2마리", get_nodes_in_group("enemy").size() == 2)
 	check("귀환 장치 1개", get_nodes_in_group("return_point").size() == 1)
 	check("사다리 2개", get_nodes_in_group("ladder").size() == 2)

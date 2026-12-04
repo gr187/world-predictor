@@ -1,0 +1,4 @@
+{
+	"O": {"id": "elder", "name": "노인 생존자", "dialogue": "res://data/dialogue/elder.dialogue", "color": [0.55, 0.48, 0.38]},
+	"N": {"id": "nurse", "name": "병원 간호사", "dialogue": "res://data/dialogue/nurse.dialogue", "color": [0.62, 0.74, 0.74]}
+}

@@ -7,6 +7,8 @@ const InfoPanel := preload("res://scripts/info_panel.gd")
 const GameState := preload("res://scripts/game_state.gd")
 const SaveGame := preload("res://scripts/save_game.gd")
 const SelfCheck := preload("res://scripts/self_check.gd")
+const DialogueRunner := preload("res://scripts/dialogue_runner.gd")
+const DialogueBridge := preload("res://scripts/dialogue_bridge.gd")
 
 const WORLD_SCENE := "res://scenes/world1.tscn"
 
@@ -57,10 +59,19 @@ func _run_self_check() -> void:
 			await get_tree().physics_frame
 		if scene.get("player") == null:
 			problems.append("세계 1 장면에 플레이어가 없음")
-		elif get_tree().get_nodes_in_group("investigation").size() != 4:
-			problems.append("세계 1 조사 지점이 4개가 아님: %d" % get_tree().get_nodes_in_group("investigation").size())
+		elif get_tree().get_nodes_in_group("investigation").size() != 2:
+			problems.append("세계 1 조사 지점이 2개가 아님: %d" % get_tree().get_nodes_in_group("investigation").size())
+		elif get_tree().get_nodes_in_group("npc").size() != 2:
+			problems.append("세계 1 인물이 2명이 아님: %d" % get_tree().get_nodes_in_group("npc").size())
 		elif get_tree().get_nodes_in_group("ladder").size() != 2:
 			problems.append("세계 1 사다리가 2개가 아님")
+		else:
+			# 대화가 실제로 시작되고 대사가 나오는지(조건·동작 평가 포함)
+			for n in get_tree().get_nodes_in_group("npc"):
+				var runner = DialogueRunner.new(load(n.dialogue_path), DialogueBridge.new())
+				await runner.start("start")
+				if runner.line == null or String(runner.line.text).is_empty():
+					problems.append("대화가 시작되지 않음: " + n.display_name)
 	for p in problems:
 		print("SELFCHECK 문제: ", p)
 	print("SELFCHECK OK" if problems.is_empty() else "SELFCHECK FAIL %d" % problems.size())

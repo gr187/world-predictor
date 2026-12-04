@@ -11,7 +11,7 @@ extends RefCounted
 
 const WorldBuilder := preload("res://scripts/world_builder.gd")
 
-const TARGET_CHARS := "abcdefghijklmnopX12!^v"
+const TARGET_CHARS := "abcdefghijklmnopX12!^vON"
 const MAX_JUMP_UP := 3
 
 var cells: Dictionary = {}

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://d28ii0y7x3s71"
+path="res://.godot/imported/nurse.dialogue-333cabe2bc56be388def157b904a39a5.tres"
+
+[deps]
+
+source_file="res://data/dialogue/nurse.dialogue"
+dest_files=["res://.godot/imported/nurse.dialogue-333cabe2bc56be388def157b904a39a5.tres"]
+
+[params]
+
+defaults=true

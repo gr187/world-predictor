@@ -13,6 +13,7 @@ const JSON_FILES := {
 	"res://data/inferences.json": 8,
 	"res://data/report.json": 5,
 	"res://data/world1/world.json": 1,
+	"res://data/npcs.json": 2,
 }
 const SCENES := [
 	"res://scenes/title.tscn",
@@ -55,4 +56,17 @@ static func check_files() -> Array:
 
 	if not Engine.has_singleton("DialogueManager"):
 		problems.append("DialogueManager가 로드되지 않음")
+
+	# 인물마다 대화 파일이 있고 'start' 분기가 있는지
+	var nf := FileAccess.open("res://data/npcs.json", FileAccess.READ)
+	if nf != null:
+		var npcs: Variant = JSON.parse_string(nf.get_as_text())
+		if npcs is Dictionary:
+			for ch in npcs:
+				var path := String(npcs[ch].get("dialogue", ""))
+				var res: Resource = load(path) if ResourceLoader.exists(path) else null
+				if res == null:
+					problems.append("대화 파일을 불러올 수 없음: " + path)
+				elif not res.get("cues").has("start"):
+					problems.append("대화 파일에 start 분기가 없음: " + path)
 	return problems

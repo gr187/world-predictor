@@ -21,7 +21,11 @@ godot --headless --path game --export-debug "Windows Test" "../_build_test/test.
 "_build_test\test.console.exe" --headless -- --selfcheck
 ```
 
+## 새로 받은 PC에서 처음 할 일
+가져오기 결과(`.godot/`)는 저장소에 없다. 처음 한 번 `godot --headless --path game --import`를 실행해야 대화 파일(`.dialogue`)이 게임에서 쓰인다.
+
 ## 꼭 지킬 것
+- 자체 점검(`--selfcheck`)은 세계 1을 실제로 만들고, 인물마다 대화를 시작해 첫 대사가 나오는지까지 확인한다. 대화 파일을 추가하면 `data/npcs.json`에도 등록한다.
 - `export_presets.cfg`의 `include_filter`(`data/*.json, data/world1/*.txt, *.dialogue`)를 빼면 **맵 파일(.txt)이 exe에서 빠져** 게임이 시작은 되어도 맵이 비어 버린다. (빼고 내보내 자체 점검이 실패하는 것을 확인함)
 - 새로운 종류의 데이터 파일을 추가하면 `include_filter`와 `scripts/self_check.gd`의 점검 목록을 같이 고친다.
 - 내보낸 exe는 `-s` 스크립트 옵션을 무시한다(항상 타이틀 화면으로 시작). 자동 테스트는 편집기 방식(`godot --headless --path game -s tests/...`)으로만 돌린다.

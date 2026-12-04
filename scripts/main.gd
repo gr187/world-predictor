@@ -15,12 +15,17 @@ const PauseMenu := preload("res://scripts/pause_menu.gd")
 const InfoPanel := preload("res://scripts/info_panel.gd")
 const UiKit := preload("res://scripts/ui_kit.gd")
 
+const NpcScript := preload("res://scripts/npc.gd")
+const DialogueUI := preload("res://scripts/dialogue_ui.gd")
+const DialogueBridge := preload("res://scripts/dialogue_bridge.gd")
+
 const TITLE_SCENE := "res://scenes/title.tscn"
 const LEVEL_WIDTH := 1800
 const FLOOR_Y := 240
 
 var player: CharacterBody2D
 var enemies_data: Dictionary = {}
+var npcs_data: Dictionary = {}     ## 맵 글자 -> 인물 정보 (data/npcs.json)
 var clue_level := 0   ## 임시: F1로 전환. 단서와의 연결 규칙은 나중에 확정한다.
 var hint: Label
 var toast: Label
@@ -29,11 +34,14 @@ var _notebook: CanvasLayer
 var _report: CanvasLayer
 var _pause: CanvasLayer
 var _guide: CanvasLayer
+var _dialogue: CanvasLayer
+var _dialogue_bridge: RefCounted
 
 
 func _ready() -> void:
 	GameState.begin_simulation()   # 보고에서 받은 보급품을 이번 시뮬레이션에 적용
 	enemies_data = _load_enemies()
+	npcs_data = _load_json("res://data/npcs.json")
 	_build_level()
 	_build_hud()
 
@@ -259,14 +267,63 @@ func _close_notebook() -> void:
 
 
 func _load_enemies() -> Dictionary:
-	var f := FileAccess.open("res://data/enemies.json", FileAccess.READ)
+	return _load_json("res://data/enemies.json")
+
+
+func _load_json(path: String) -> Dictionary:
+	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
-		push_error("enemies.json을 열 수 없습니다")
+		push_error("데이터를 열 수 없습니다: " + path)
 		return {}
 	var parsed: Variant = JSON.parse_string(f.get_as_text())
 	if parsed is Dictionary:
 		return parsed
 	return {}
+
+
+# ---------------------------------------------------------------- 인물과 대화
+
+## 맵 글자 ch(npcs.json의 키)에 해당하는 인물을 pos에 놓는다.
+func _spawn_npc_at(ch: String, pos: Vector2) -> Area2D:
+	if not npcs_data.has(ch):
+		return null
+	var n := NpcScript.new()
+	n.setup(npcs_data[ch])
+	n.position = pos
+	n.talk_requested.connect(_on_npc_talk)
+	add_child(n)
+	return n
+
+
+func _on_npc_talk(npc: Area2D) -> void:
+	if _dialogue != null or get_tree().paused:
+		return
+	var resource: Resource = load(npc.dialogue_path)
+	if resource == null:
+		_show_toast("대화를 불러올 수 없다.")
+		return
+	_dialogue_bridge = DialogueBridge.new()
+	_dialogue = DialogueUI.new()
+	_dialogue.name = "DialogueUI"
+	add_child(_dialogue)
+	_dialogue.setup()
+	_dialogue.finished.connect(_on_dialogue_finished)
+	get_tree().paused = true
+	_dialogue.start(npc.display_name, resource, _dialogue_bridge)
+
+
+func _on_dialogue_finished() -> void:
+	var bridge := _dialogue_bridge
+	if _dialogue:
+		_dialogue.queue_free()
+		_dialogue = null
+	_dialogue_bridge = null
+	get_tree().paused = false
+	if bridge != null:
+		var lines: Array = bridge.summary_lines()
+		if not lines.is_empty():
+			_show_toast("\n".join(lines))
+	SaveGame.autosave()
 
 
 func _spawn_enemy(id: String, x: float, pmin: float, pmax: float) -> void:
