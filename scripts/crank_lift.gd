@@ -4,6 +4,8 @@ extends AnimatableBody2D
 ## E: 멈춰 있으면 출발, 움직이는 중이면 정지. 다시 E를 누르면 반대 방향으로 간다.
 ## 두 정류장(위·아래) 근처에서 E를 누르면 승강기가 그쪽으로 내려오거나 올라온다. (한쪽에 남아도 갇히지 않게)
 
+const Art := preload("res://scripts/art_util.gd")
+
 signal message(text: String)
 
 const GameState := preload("res://scripts/game_state.gd")
@@ -20,6 +22,7 @@ var _inside := false
 var _near_top := false      ## 위쪽 정류장 근처에 서 있다
 var _near_bottom := false   ## 아래쪽 정류장 근처에 서 있다
 var _prompt: Label
+var _tex: Texture2D
 
 
 func setup(x: float, top_surface_y: float, bottom_surface_y: float, powered: bool = false) -> void:
@@ -47,6 +50,10 @@ func _ready() -> void:
 	vis.position = Vector2(-width / 2.0, 0)
 	vis.color = Color(0.5, 0.6, 0.7) if needs_power else Color(0.6, 0.5, 0.35)
 	add_child(vis)
+	_tex = Art.tex("lift")
+	if _tex != null:
+		vis.visible = false
+		queue_redraw()
 
 	# 발판 위에 선 사람을 감지하는 영역(발판과 함께 움직인다)
 	var area := Area2D.new()
@@ -178,3 +185,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		_dir = -1 if want_top else 1
 		_last_dir = _dir
 		message.emit("승강기를 부른다.")
+
+
+func _draw() -> void:
+	if _tex == null:
+		return
+	var x := -width / 2.0
+	while x < width / 2.0:
+		var w := minf(16.0, width / 2.0 - x)
+		draw_texture_rect_region(_tex, Rect2(x, 0, w, 6), Rect2(0, 0, w, 6))
+		x += 16.0

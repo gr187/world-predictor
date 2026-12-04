@@ -2,6 +2,8 @@ extends Area2D
 ## 레버(플레이스홀더). 가까이 가서 E를 누르면 올린다. 한 번 올리면 다시 내릴 수 없다.
 ## permanent가 false면 이번 시뮬레이션에서만 유지되고(전력 레버), true면 죽어도 유지된다(지름길).
 
+const Art := preload("res://scripts/art_util.gd")
+
 signal message(text: String)
 
 const GameState := preload("res://scripts/game_state.gd")
@@ -13,6 +15,7 @@ var is_power_lever := true     ## 전력 복구용 레버인가 (안내 문구�
 
 var _inside := false
 var _handle: ColorRect
+var _art: Sprite2D
 var _prompt: Label
 
 
@@ -37,6 +40,12 @@ func _ready() -> void:
 	_handle.size = Vector2(4, 16)
 	add_child(_handle)
 
+	_art = Art.sprite("lever", Vector2(0, 2), 2)
+	if _art != null:
+		base.visible = false
+		_handle.visible = false
+		add_child(_art)
+
 	_prompt = Label.new()
 	_prompt.text = "[E] 레버"
 	_prompt.position = Vector2(-18, -34)
@@ -55,6 +64,8 @@ func is_pulled() -> bool:
 
 func _refresh() -> void:
 	# 올리면 손잡이가 위로 서고 초록색, 내려져 있으면 기울어진 붉은색
+	if _art != null:
+		_art.frame = 1 if is_pulled() else 0
 	if is_pulled():
 		_handle.position = Vector2(-2, -8)
 		_handle.color = Color(0.4, 0.9, 0.5)

@@ -1,0 +1,185 @@
+{
+ "ground_row": 20,
+ "items": [
+  {
+   "img": "power_pole",
+   "col": 4,
+   "z": -3
+  },
+  {
+   "img": "electric_box",
+   "col": 10
+  },
+  {
+   "img": "car_0",
+   "col": 14,
+   "hide": [
+    14,
+    18,
+    4,
+    2
+   ]
+  },
+  {
+   "img": "trash",
+   "col": 21
+  },
+  {
+   "img": "bus_shelter",
+   "col": 24,
+   "z": -3
+  },
+  {
+   "img": "traffic_light",
+   "col": 29,
+   "z": -3
+  },
+  {
+   "img": "car_1",
+   "col": 32,
+   "hide": [
+    32,
+    18,
+    4,
+    2
+   ]
+  },
+  {
+   "img": "power_pole",
+   "col": 38,
+   "z": -3
+  },
+  {
+   "img": "shop",
+   "col": 43,
+   "hide": [
+    43,
+    14,
+    7,
+    6
+   ]
+  },
+  {
+   "img": "hospital_window",
+   "col": 70,
+   "row": 10,
+   "z": -3
+  },
+  {
+   "img": "hospital_window",
+   "col": 80,
+   "row": 10,
+   "z": -3
+  },
+  {
+   "img": "hospital_window",
+   "col": 62,
+   "row": 18,
+   "z": -3
+  },
+  {
+   "img": "hospital_window",
+   "col": 84,
+   "row": 18,
+   "z": -3
+  },
+  {
+   "img": "hospital_lamp",
+   "col": 62,
+   "row": 7,
+   "z": -3
+  },
+  {
+   "img": "hospital_lamp",
+   "col": 76,
+   "row": 7,
+   "z": -3
+  },
+  {
+   "img": "hospital_lamp",
+   "col": 86,
+   "row": 7,
+   "z": -3
+  },
+  {
+   "img": "hospital_lamp",
+   "col": 66,
+   "row": 15,
+   "z": -3
+  },
+  {
+   "img": "hospital_lamp",
+   "col": 80,
+   "row": 15,
+   "z": -3
+  },
+  {
+   "img": "cross_sign",
+   "col": 90,
+   "row": 18,
+   "z": -3
+  },
+  {
+   "img": "hospital_bed",
+   "col": 59,
+   "row": 12
+  },
+  {
+   "img": "iv_stand",
+   "col": 64,
+   "row": 12
+  },
+  {
+   "img": "cabinet",
+   "col": 66,
+   "row": 12,
+   "hide": [
+    66,
+    10,
+    2,
+    2
+   ]
+  },
+  {
+   "img": "wheelchair",
+   "col": 84,
+   "row": 12
+  },
+  {
+   "img": "hospital_bed",
+   "col": 59,
+   "row": 20,
+   "z": -3
+  },
+  {
+   "img": "hospital_bed",
+   "col": 63,
+   "row": 20,
+   "z": -3
+  },
+  {
+   "img": "generator",
+   "col": 69,
+   "row": 20
+  },
+  {
+   "img": "wheelchair",
+   "col": 82,
+   "row": 20
+  }
+ ],
+ "rooms": [
+  [
+   56,
+   6,
+   40,
+   6
+  ],
+  [
+   56,
+   14,
+   40,
+   6
+  ]
+ ]
+}

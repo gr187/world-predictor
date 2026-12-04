@@ -2,6 +2,8 @@ extends Area2D
 ## 맵의 인물(플레이스홀더). 가까이 가서 E를 누르면 대화를 시작한다.
 ## 인물 정보(이름, 대화 파일, 색)는 data/npcs.json에서 온다.
 
+const Art := preload("res://scripts/art_util.gd")
+
 signal talk_requested(npc: Area2D)
 
 var npc_id := ""
@@ -43,6 +45,12 @@ func _ready() -> void:
 	head.position = Vector2(-4, -11)
 	head.color = body_color.lightened(0.25)
 	add_child(head)
+
+	var art := Art.sprite("npc_" + npc_id, Vector2(0, -2))
+	if art != null:
+		body.visible = false
+		head.visible = false
+		add_child(art)
 
 	_prompt = Label.new()
 	_prompt.text = "[E] %s" % display_name

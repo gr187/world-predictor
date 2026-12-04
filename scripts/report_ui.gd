@@ -7,6 +7,7 @@ signal finished
 
 enum Step { CAUSE, EVIDENCE, RESULT, SUPPLY, DONE }
 
+const RetroWindow := preload("res://scripts/retro_window.gd")
 const ReportLogic := preload("res://scripts/report_logic.gd")
 const GameState := preload("res://scripts/game_state.gd")
 const SaveGame := preload("res://scripts/save_game.gd")
@@ -44,8 +45,9 @@ func setup(the_book, the_reason: String = "return") -> void:
 	dim.color = Color(0.05, 0.05, 0.08, 0.97)
 	dim.size = Vector2(480, 270)
 	add_child(dim)
+	RetroWindow.make(self, Rect2(3, 2, 474, 266), "보고서 작성")
 
-	_title = _label(Vector2(20, 10), Vector2(440, 22), 14)
+	_title = _label(Vector2(14, 21), Vector2(450, 16), 12)
 	_list = ItemList.new()
 	_list.position = Vector2(20, 38)
 	_list.size = Vector2(210, 186)

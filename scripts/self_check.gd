@@ -15,6 +15,15 @@ const JSON_FILES := {
 	"res://data/world1/world.json": 1,
 	"res://data/npcs.json": 2,
 }
+const ART_FILES := [
+	"res://art/world1/sky_day.png",
+	"res://art/world1/sky_night.png",
+	"res://art/world1/far_day.png",
+	"res://art/world1/mid_night.png",
+	"res://art/world1/tiles_street.png",
+	"res://art/world1/tiles_hospital.png",
+	"res://assets/fonts/Galmuri11.ttf",
+]
 const SCENES := [
 	"res://scenes/title.tscn",
 	"res://scenes/world1.tscn",
@@ -47,6 +56,10 @@ static func check_files() -> Array:
 		problems.append("단서 데이터가 16개가 아님")
 	if ReportLogic.new().causes().size() != 4:
 		problems.append("보고서 원인 후보가 4개가 아님")
+
+	for path in ART_FILES:
+		if not ResourceLoader.exists(path):
+			problems.append("그림 파일 없음: " + path)
 
 	for path in SCENES:
 		if not ResourceLoader.exists(path):

@@ -1,4 +1,6 @@
 extends Area2D
+
+const Art := preload("res://scripts/art_util.gd")
 ## 조사 지점(플레이스홀더). 가까이 가서 E를 누르면 단서를 얻는다.
 
 signal investigated(new_ids: Array)
@@ -9,6 +11,7 @@ var clue_ids: Array = []
 
 var _inside := false
 var _marker: ColorRect
+var _art: Sprite2D
 var _prompt: Label
 
 
@@ -28,6 +31,10 @@ func _ready() -> void:
 	_marker.position = Vector2(-4, -4)
 	_marker.rotation = deg_to_rad(45)
 	add_child(_marker)
+	_art = Art.sprite("marker", Vector2(0, -4), 2)
+	if _art != null:
+		_marker.visible = false
+		add_child(_art)
 
 	_prompt = Label.new()
 	_prompt.text = "[E] 조사"
@@ -51,6 +58,8 @@ func is_done() -> bool:
 func _refresh() -> void:
 	var done := is_done()
 	_marker.color = Color(0.35, 0.35, 0.38) if done else Color(0.95, 0.78, 0.3)
+	if _art != null:
+		_art.frame = 1 if done else 0
 	_prompt.visible = _inside and not done
 
 

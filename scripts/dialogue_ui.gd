@@ -8,6 +8,7 @@ extends CanvasLayer
 signal finished
 
 const DialogueRunner := preload("res://scripts/dialogue_runner.gd")
+const RetroWindow := preload("res://scripts/retro_window.gd")
 const UiKit := preload("res://scripts/ui_kit.gd")
 const GameState := preload("res://scripts/game_state.gd")
 
@@ -21,10 +22,13 @@ var bridge
 var state: int = State.ENDED
 var speaker_name := ""         ## 말하는 사람이 없는 줄(상황 설명)일 때 보여 줄 기본 이름(대화 상대)
 
-var _title: Label
 var _text: Label
 var _list: ItemList
 var _hint: Label
+var _window: Control
+var _title: Label:                ## 제목 줄 글자(시험에서 읽는다)
+	get:
+		return _window._title_label
 var _typed := 0.0
 var _busy := false             ## 다음 줄을 가져오는 중(입력 무시)
 var _ended := false            ## finished 신호를 이미 보냈는가
@@ -35,24 +39,8 @@ func setup() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 25
 
-	# 창 모양 상자: 바깥 테두리, 제목 줄, 안쪽 바탕
-	var frame := ColorRect.new()
-	frame.color = Color(0.82, 0.86, 0.95)
-	frame.position = Vector2(10, 134)
-	frame.size = Vector2(460, 128)
-	add_child(frame)
-	var body := ColorRect.new()
-	body.color = Color(0.04, 0.05, 0.09, 0.97)
-	body.position = Vector2(12, 136)
-	body.size = Vector2(456, 124)
-	add_child(body)
-	var bar := ColorRect.new()
-	bar.color = Color(0.16, 0.27, 0.58)
-	bar.position = Vector2(12, 136)
-	bar.size = Vector2(456, 14)
-	add_child(bar)
-	_title = UiKit.label(self, "", Vector2(18, 135), Vector2(380, 14), 10)
-	UiKit.label(self, "X", Vector2(456, 135), Vector2(10, 14), 10)
+	# 구형 컴퓨터 창 모양 상자(제목 줄에 말하는 사람 이름)
+	_window = RetroWindow.make(self, Rect2(10, 132, 460, 130), "")
 
 	_text = UiKit.label(self, "", Vector2(20, 156), Vector2(440, 40), 11)
 	_list = ItemList.new()
@@ -85,7 +73,7 @@ func _show_line() -> void:
 		_end()
 		return
 	var line = runner.line
-	_title.text = line.character if line.character != "" else speaker_name
+	_window.set_title(line.character if line.character != "" else speaker_name)
 	_text.text = line.text
 	_text.visible_characters = 0
 	_typed = 0.0

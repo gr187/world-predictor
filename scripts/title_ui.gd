@@ -2,6 +2,7 @@ extends Control
 ## 타이틀 화면: 시작하기 / 이어하기 / 조작 방법 / 종료.
 ## 새로 시작하면 짧은 인트로를 보여 준 뒤 세계 1로 들어간다.
 
+const RetroWindow := preload("res://scripts/retro_window.gd")
 const UiKit := preload("res://scripts/ui_kit.gd")
 const InfoPanel := preload("res://scripts/info_panel.gd")
 const GameState := preload("res://scripts/game_state.gd")
@@ -26,25 +27,48 @@ func _ready() -> void:
 	var bg := _Backdrop.new()
 	bg.size = Vector2(480, 270)
 	add_child(bg)
+	_add_art_backdrop()
 
 	var title := UiKit.label(self, "세계 예측기", Vector2(0, 38), Vector2(480, 50), 36, HORIZONTAL_ALIGNMENT_CENTER)
 	title.modulate = Color(0.95, 0.88, 0.7)
 	var sub := UiKit.label(self, "멸망한 세계를 조사하고, 그 이유를 추론하라", Vector2(0, 92), Vector2(480, 18), 11, HORIZONTAL_ALIGNMENT_CENTER)
 	sub.modulate = Color(0.75, 0.75, 0.82)
 
+	RetroWindow.make(self, Rect2(160, 124, 160, 126), "메뉴")
 	var names := ["new", "continue", "controls", "quit"]
 	var texts := ["시작하기", "이어하기", "조작 방법", "종료"]
 	var actions := [start_new_game, continue_game, show_controls, quit_game]
 	for i in names.size():
-		var b := UiKit.button(self, texts[i], Vector2(180, 134.0 + 28.0 * i), Vector2(120, 24), 12, actions[i])
+		var b := UiKit.button(self, texts[i], Vector2(176, 146.0 + 25.0 * i), Vector2(128, 22), 12, actions[i])
 		_buttons[names[i]] = b
 	_buttons["continue"].disabled = not SaveGame.exists()
 	(_buttons["continue"] if not _buttons["continue"].disabled else _buttons["new"]).grab_focus()
 
-	_message = UiKit.label(self, "", Vector2(0, 250), Vector2(480, 14), 9, HORIZONTAL_ALIGNMENT_CENTER)
+	_message = UiKit.label(self, "", Vector2(0, 254), Vector2(480, 14), 9, HORIZONTAL_ALIGNMENT_CENTER)
 	_message.modulate = Color(0.95, 0.75, 0.6)
 	var ver := UiKit.label(self, "프로토타입", Vector2(400, 254), Vector2(76, 12), 8, HORIZONTAL_ALIGNMENT_RIGHT)
 	ver.modulate = Color(0.5, 0.5, 0.58)
+
+
+## 그림이 있으면 밤 하늘과 도시 실루엣으로 배경을 덮는다(오로라가 보이는 정전된 도시).
+func _add_art_backdrop() -> void:
+	if not ResourceLoader.exists("res://art/world1/sky_night.png"):
+		return
+	var layers := [["sky_night", Vector2(0, 0)], ["far_night", Vector2(-120, -30)], ["mid_night", Vector2(-300, -26)]]
+	for item in layers:
+		var tr := TextureRect.new()
+		tr.texture = load("res://art/world1/%s.png" % item[0])
+		tr.position = item[1]
+		tr.size = tr.texture.get_size()
+		tr.stretch_mode = TextureRect.STRETCH_KEEP
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(tr)
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.35)
+	shade.size = Vector2(480, 270)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shade)
 
 
 # ---------------------------------------------------------------- 자체 점검 (--selfcheck)
@@ -169,6 +193,9 @@ func _enter_game() -> void:
 
 ## 배경: 어두운 하늘, 희미한 해, 폐허가 된 도시의 실루엣. (그래픽 단계에서 그림으로 바꾼다)
 class _Backdrop extends Control:
+	func _ready() -> void:
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
 	func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.06, 0.055, 0.075))
 		draw_rect(Rect2(0, 120, size.x, 150), Color(0.1, 0.075, 0.07))

@@ -1,6 +1,8 @@
 extends Area2D
 ## 귀환 장치(플레이스홀더). 가까이 가서 E를 누르면 시뮬레이션을 끝내고 현실로 돌아가 보고한다.
 
+const Art := preload("res://scripts/art_util.gd")
+
 signal activated
 
 var _inside := false
@@ -23,6 +25,10 @@ func _ready() -> void:
 	marker.position = Vector2(-7, -11)
 	marker.color = Color(0.35, 0.8, 0.9)
 	add_child(marker)
+	var art := Art.sprite("terminal", Vector2(0, -4))
+	if art != null:
+		marker.visible = false
+		add_child(art)
 
 	_prompt = Label.new()
 	_prompt.text = "[E] 귀환하여 보고"

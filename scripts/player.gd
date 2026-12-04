@@ -48,6 +48,8 @@ var _ladder = null               ## 지금 타고 있는 사다리
 var _ladder_cooldown := 0.0
 var _candidate := Vector2.ZERO   ## 다음 프레임에 '안전한 위치'로 확정될 후보
 var _has_candidate := false
+var _sprite: Sprite2D
+var _walk_time := 0.0
 
 
 func _ready() -> void:
@@ -64,6 +66,14 @@ func _ready() -> void:
 	body.position = Vector2(-5, -11)
 	body.color = Color(0.85, 0.85, 0.8)
 	add_child(body)
+	if ResourceLoader.exists("res://art/world1/player.png"):
+		body.visible = false
+		_sprite = Sprite2D.new()
+		_sprite.texture = load("res://art/world1/player.png")
+		_sprite.hframes = 3
+		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_sprite.position = Vector2(0, 0)
+		add_child(_sprite)
 
 	# 사다리를 감지하는 센서
 	_sensor = Area2D.new()
@@ -93,6 +103,7 @@ func _update_surface() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_animate(delta)
 	_ladder_cooldown = maxf(_ladder_cooldown - delta, 0.0)
 	stunned = maxf(stunned - delta, 0.0)
 	var can_act := stunned <= 0.0
@@ -261,3 +272,16 @@ func hit_by_hazard() -> void:
 	velocity = Vector2.ZERO
 	global_position = last_safe_pos
 	shocked.emit()
+
+
+## 그림이 있으면 달리는 방향을 바라보고, 걸을 때 두 장을 번갈아 보여 준다.
+func _animate(delta: float) -> void:
+	if _sprite == null:
+		return
+	if absf(velocity.x) > 8.0:
+		_sprite.flip_h = velocity.x < 0.0
+		_walk_time += delta
+		_sprite.frame = 1 + (int(_walk_time * 8.0) % 2) if is_on_floor() else 1
+	else:
+		_walk_time = 0.0
+		_sprite.frame = 0

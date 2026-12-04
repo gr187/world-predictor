@@ -4,6 +4,7 @@ extends CanvasLayer
 
 signal finished(won: bool)
 
+const RetroWindow := preload("res://scripts/retro_window.gd")
 const BattleLogic := preload("res://scripts/battle_logic.gd")
 const CircleTimer := preload("res://scripts/circle_timer.gd")
 
@@ -35,8 +36,9 @@ func setup(enemy_data: Dictionary, clue_level: int, supplies: Array = []) -> voi
 	dim.color = Color(0, 0, 0, 0.82)
 	dim.size = Vector2(480, 270)
 	add_child(dim)
+	RetroWindow.make(self, Rect2(3, 2, 474, 266), "전투")
 
-	_enemy_label = _make_label(Vector2(20, 14), Vector2(440, 24), 14, HORIZONTAL_ALIGNMENT_CENTER)
+	_enemy_label = _make_label(Vector2(20, 24), Vector2(440, 24), 14, HORIZONTAL_ALIGNMENT_CENTER)
 	_tell_label = _make_label(Vector2(40, 68), Vector2(380, 50), 13, HORIZONTAL_ALIGNMENT_CENTER)
 	_tell_label.modulate = Color(0.95, 0.85, 0.6)
 	_log_label = _make_label(Vector2(40, 124), Vector2(400, 66), 11, HORIZONTAL_ALIGNMENT_CENTER)

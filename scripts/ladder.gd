@@ -43,7 +43,7 @@ func _ready() -> void:
 
 func _draw() -> void:
 	var height := bottom_y - top_y
-	var col := Color(0.6, 0.5, 0.32)
+	var col := Color(0.52, 0.58, 0.64)
 	draw_line(Vector2(-5, 0), Vector2(-5, height), col, 2.0)
 	draw_line(Vector2(5, 0), Vector2(5, height), col, 2.0)
 	var y := 4.0

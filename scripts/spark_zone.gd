@@ -80,6 +80,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_visual() -> void:
+	queue_redraw()
 	match get_state():
 		State.IDLE:
 			_vis.color = Color(0.45, 0.4, 0.15, 0.3)
@@ -88,3 +89,27 @@ func _update_visual() -> void:
 			_vis.color = Color(1.0, 0.85, 0.2, 0.8) if blink else Color(0.6, 0.5, 0.15, 0.3)
 		State.ACTIVE:
 			_vis.color = Color(1.0, 0.97, 0.6, 0.95)
+
+
+## 스파크가 튀는 동안 끊어진 전선에서 번개 같은 선을 그린다.
+func _draw() -> void:
+	var state := get_state()
+	if state == State.IDLE:
+		# 끊어진 전선 끝이 늘어져 있다
+		draw_line(Vector2(size.x * 0.5, 0), Vector2(size.x * 0.5 + 2, minf(size.y, 10.0)), Color(0.15, 0.15, 0.18), 2.0)
+		return
+	if state == State.WARN and int(fposmod(cycle_time, CYCLE) * 12.0) % 2 != 0:
+		return
+	var t := int(Time.get_ticks_msec() / 60)
+	for k in 3:
+		var x := size.x * (0.2 + 0.3 * float(k))
+		var pts := PackedVector2Array()
+		var y := 0.0
+		var seed_v := (t + k * 7) * 31
+		while y < size.y:
+			var jitter := float((seed_v * (int(y) + 3)) % 9) - 4.0
+			pts.append(Vector2(clampf(x + jitter, 1.0, size.x - 1.0), y))
+			y += 6.0
+		pts.append(Vector2(x, size.y))
+		draw_polyline(pts, Color(1.0, 0.96, 0.62), 2.0)
+		draw_polyline(pts, Color(1.0, 0.6, 0.2, 0.6), 4.0)

@@ -77,3 +77,10 @@
 2. `git pull`로 최신 상태를 확인한다.
 3. 다음 작업의 시작 전 질문을 사용자에게 먼저 한다.
 4. 한 단계 끝날 때마다 결과를 보여 주고 다음 방향을 확인받는다.
+
+## 임시 그래픽 (2026-12-04, 커밋 전)
+- 그림은 코드로 생성: `godot --headless --path game -s tools/art/make_world1.gd -- 전부` → `art/world1/*.png` (배경 6, 타일 2, 차/컨테이너, 주인공).
+- 게임 연결: `scripts/world_art.gd`(시차 배경·낮밤 색), `world_tiles.gd`(타일 그리기), `player.gd`(스프라이트). 그림 파일이 없으면 단색으로 대체.
+- 낮/밤: `set_time_of_day("day"|"night")`, 게임 중 F2로 전환(임시). 어느 규칙으로 쓸지는 사용자 확인 필요.
+- 폰트: Galmuri(OFL) `assets/fonts/`, `assets/theme.tres`가 기본 테마. 크기 스냅·창 UI 레트로화·소품/NPC/적 그림은 아직.
+- `export_presets.cfg`: `art/world1/*.png` 포함, `art/concepts/*`만 제외.

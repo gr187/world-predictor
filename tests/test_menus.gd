@@ -129,6 +129,7 @@ func _run() -> void:
 	await frames(3)
 	check("조작 안내를 닫으면 게임이 다시 움직임", world._guide == null and not paused)
 	check("조작 안내를 본 기록이 저장됨", _saved_seen_guide())
+	await frames(20)   # 그림 불러오기 등으로 느려져도 키 입력이 씹히지 않게 잠시 기다린다
 
 	# ---------------------------------------------------------------- 일시정지
 	await press_esc()

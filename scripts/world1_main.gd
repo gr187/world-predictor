@@ -6,11 +6,15 @@ extends "res://scripts/main.gd"
 const WorldData := preload("res://scripts/world_data.gd")
 const WorldBuilder := preload("res://scripts/world_builder.gd")
 
+const WorldArt := preload("res://scripts/world_art.gd")
+
 const WORLD_PATH := "res://data/world1/world.json"
 
 var world: Dictionary = {}
 var built: Dictionary = {}
 var current_zone := ""
+var art: Node
+var time_of_day := "day"   ## "day" 또는 "night"
 
 
 func _build_level() -> void:
@@ -19,6 +23,8 @@ func _build_level() -> void:
 		return
 	built = WorldBuilder.build(world, self)
 	player = built["player"]
+	art = WorldArt.new()
+	art.setup(self, world, time_of_day == "night")
 
 
 func _build_hud() -> void:
@@ -56,3 +62,15 @@ func _check_zone() -> void:
 	if zone_id != "" and zone_id != current_zone:
 		current_zone = zone_id
 		_show_toast(WorldData.zone_name(world, zone_id))
+
+
+## 낮·밤을 정한다. 장면을 띄우기 전에 부르면 처음부터 적용되고, 띄운 뒤에 부르면 바로 바뀐다.
+func set_time_of_day(tag: String) -> void:
+	time_of_day = tag
+	if art != null:
+		art.set_night(tag == "night")
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F2:
+		set_time_of_day("day" if time_of_day == "night" else "night")

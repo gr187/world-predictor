@@ -1,0 +1,66 @@
+[gd_resource type="Theme" load_steps=7 format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11.ttf" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="btn_n"]
+bg_color = Color(0.22, 0.3, 0.46, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.78, 0.84, 0.92, 1)
+content_margin_left = 6.0
+content_margin_right = 6.0
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxFlat" id="btn_h"]
+bg_color = Color(0.32, 0.44, 0.66, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.96, 0.9, 0.6, 1)
+content_margin_left = 6.0
+content_margin_right = 6.0
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxFlat" id="btn_p"]
+bg_color = Color(0.12, 0.18, 0.3, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.4, 0.46, 0.58, 1)
+content_margin_left = 7.0
+content_margin_right = 5.0
+content_margin_top = 3.0
+content_margin_bottom = 1.0
+
+[sub_resource type="StyleBoxFlat" id="list_bg"]
+bg_color = Color(0.03, 0.05, 0.09, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4, 0.46, 0.58, 1)
+
+[sub_resource type="StyleBoxFlat" id="list_sel"]
+bg_color = Color(0.2, 0.34, 0.62, 1)
+
+[resource]
+default_font = ExtResource("1")
+default_font_size = 12
+Label/colors/font_outline_color = Color(0.05, 0.07, 0.1, 0.9)
+Label/constants/outline_size = 3
+Button/styles/normal = SubResource("btn_n")
+Button/styles/hover = SubResource("btn_h")
+Button/styles/focus = SubResource("btn_h")
+Button/styles/pressed = SubResource("btn_p")
+Button/colors/font_color = Color(0.94, 0.96, 1, 1)
+Button/colors/font_hover_color = Color(1, 0.96, 0.7, 1)
+Button/colors/font_focus_color = Color(1, 0.96, 0.7, 1)
+ItemList/styles/panel = SubResource("list_bg")
+ItemList/styles/selected = SubResource("list_sel")
+ItemList/styles/selected_focus = SubResource("list_sel")

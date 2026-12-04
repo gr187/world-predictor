@@ -7,6 +7,7 @@ signal closed
 
 enum Mode { LIST, LINK_PICK, LINK_RELATION, INFER_PICK, CONCLUDE, CARDS }
 
+const RetroWindow := preload("res://scripts/retro_window.gd")
 const MARK_NAMES := {"trust": "믿음", "hold": "보류", "doubt": "의심"}
 const MARK_TAGS := {"trust": "[+]", "hold": "[ ]", "doubt": "[-]"}
 const RELATION_NAMES := {"contradict": "모순", "support": "뒷받침"}
@@ -33,8 +34,9 @@ func setup(the_book) -> void:
 	dim.color = Color(0.04, 0.04, 0.06, 0.95)
 	dim.size = Vector2(480, 270)
 	add_child(dim)
+	RetroWindow.make(self, Rect2(3, 2, 474, 266), "단서 수첩")
 
-	_title = _make_label(Vector2(20, 10), Vector2(440, 22), 14)
+	_title = _make_label(Vector2(14, 21), Vector2(450, 16), 12)
 
 	_list = ItemList.new()
 	_list.position = Vector2(20, 38)
