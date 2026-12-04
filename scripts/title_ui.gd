@@ -6,6 +6,7 @@ const UiKit := preload("res://scripts/ui_kit.gd")
 const InfoPanel := preload("res://scripts/info_panel.gd")
 const GameState := preload("res://scripts/game_state.gd")
 const SaveGame := preload("res://scripts/save_game.gd")
+const SelfCheck := preload("res://scripts/self_check.gd")
 
 const WORLD_SCENE := "res://scenes/world1.tscn"
 
@@ -16,8 +17,9 @@ var _confirm_box: Control = null
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	size = Vector2(480, 270)
+	if SelfCheck.requested():
+		_run_self_check.call_deferred()
+		return
 
 	var bg := _Backdrop.new()
 	bg.size = Vector2(480, 270)
@@ -41,6 +43,28 @@ func _ready() -> void:
 	_message.modulate = Color(0.95, 0.75, 0.6)
 	var ver := UiKit.label(self, "프로토타입", Vector2(400, 254), Vector2(76, 12), 8, HORIZONTAL_ALIGNMENT_RIGHT)
 	ver.modulate = Color(0.5, 0.5, 0.58)
+
+
+# ---------------------------------------------------------------- 자체 점검 (--selfcheck)
+
+## 파일 점검 후, 세계 1 장면을 실제로 만들어 몇 프레임 돌려 보고 종료한다.
+func _run_self_check() -> void:
+	var problems: Array = SelfCheck.check_files()
+	if problems.is_empty():
+		var scene: Node = load(WORLD_SCENE).instantiate()
+		get_tree().root.add_child(scene)
+		for i in 5:
+			await get_tree().physics_frame
+		if scene.get("player") == null:
+			problems.append("세계 1 장면에 플레이어가 없음")
+		elif get_tree().get_nodes_in_group("investigation").size() != 4:
+			problems.append("세계 1 조사 지점이 4개가 아님: %d" % get_tree().get_nodes_in_group("investigation").size())
+		elif get_tree().get_nodes_in_group("ladder").size() != 2:
+			problems.append("세계 1 사다리가 2개가 아님")
+	for p in problems:
+		print("SELFCHECK 문제: ", p)
+	print("SELFCHECK OK" if problems.is_empty() else "SELFCHECK FAIL %d" % problems.size())
+	get_tree().quit(0 if problems.is_empty() else 1)
 
 
 # ---------------------------------------------------------------- 동작

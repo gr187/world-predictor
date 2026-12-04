@@ -24,8 +24,8 @@
   - 조사 지점 16개를 테스트 맵에 일렬로 배치(실제 구역 배치는 레벨 단계에서)
   - 단서의 시점(사건 전/중/후)은 설계 문서에 명시가 없어 제가 임의로 지정함. 확인 필요.
 - 임시 처리 추가: 추론 결론 후보는 세계 1용만 있음. 화면 왼쪽 위의 "[F1] 징후 단계(임시)" 문구는 개발용이라 제품에서는 없애야 함.
-- 미착수: 대화(노인·간호사, 증거 제시), 나머지 5개 구역(단서 12개가 맵에 없음), 효과음·음악, Windows 실행 파일(exe) 빌드, 현실 거점(3D), 세계 2·3, 그래픽(보류)
-- 알려진 위험: 빌드할 때 `data/*.json`, `data/world1/*.txt`, `.dialogue` 파일이 내보내기에 포함되도록 설정해야 하며 아직 한 번도 내보내 보지 않았다.
+- 미착수: 대화(노인·간호사, 증거 제시), 나머지 5개 구역(단서 12개가 맵에 없음), 효과음·음악, 현실 거점(3D), 세계 2·3, 그래픽(보류)
+- **빌드(exe) 완료·검증됨**: `dist\세계 예측기.exe`(단일 파일 109MB)가 만들어지고 실행된다. 방법과 주의점은 `docs/BUILD.md`. 만든 뒤 `--headless -- --selfcheck`로 데이터·맵이 exe에 들어 있는지 확인한다(포함 설정을 빼면 맵이 빠져 점검이 실패함을 확인). 아이콘·파일 속성은 미적용(rcedit는 사용자 승인 후에만).
 
 ## 설계 문서
 - `..\design\01_세계관_단서_설계.md` (v0.2): 세계 3개의 장소, 단서, 모순, 추론 카드
@@ -38,7 +38,7 @@
 - 실행 파일: `%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64.exe`
   - 콘솔판: 같은 폴더의 `..._win64_console.exe`
 - 게임 실행: `Godot_v4.7.2-stable_win64.exe --path game --windowed` (타이틀 화면부터 시작). 세계 1만 바로 보려면 끝에 `scenes/world1.tscn`, 장치 시험장은 `scenes/gym.tscn`.
-- 테스트(콘솔판, `--headless --path game -s tests/<이름>.gd`): test_player, test_surface, test_battle, test_battle_flow, test_battle_timer, test_clues, test_investigation_flow, test_analysis, test_report, test_mechanics, test_dialogue_addon, test_world, test_save, test_menus
+- 테스트(콘솔판, `--headless --path game -s tests/<이름>.gd`): test_player, test_surface, test_battle, test_battle_flow, test_battle_timer, test_clues, test_investigation_flow, test_analysis, test_report, test_mechanics, test_dialogue_addon, test_world, test_save, test_menus, test_selfcheck (15종, 확인 항목 482개)
 - GitHub CLI: `C:\Program Files\GitHub CLI\gh.exe` (gr187로 로그인됨)
 - 유료 AI API는 사용 불가.
 
@@ -66,7 +66,7 @@
 4. 현실 거점(작은 3D 사무실), 물품 선택 (지금은 보고 화면 하나로 대체)
 5. 세계 2·3 콘텐츠 추가 (보고서용 원인 후보·추론 결론·단서·힌트 데이터 포함)
 6. 효과음(코드로 합성하면 무료)
-7. 빌드(`dist`): 데이터·맵·대화 파일이 내보내기에 포함되도록 설정하고, 실제로 exe를 실행해 확인
+7. (완료) 빌드. 구역·대화 등을 추가할 때마다 `docs/BUILD.md`의 절차로 다시 내보내고 자체 점검 확인
 8. 그래픽(보류): 폰트(Galmuri) 적용, 참고 이미지에 맞춘 시안 → 확인 → 타일·캐릭터·배경·창 모양 UI 적용
 
 ## 새 세션 시작 방법
