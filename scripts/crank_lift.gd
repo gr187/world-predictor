@@ -170,7 +170,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		var want_top := _near_top
 		if (want_top and at_top()) or (not want_top and at_bottom()):
-			message.emit("승강기가 이미 여기 있다.")
+			# 승강기가 이 정류장에 이미 있다 = 발판 위에서 누른 것과 같다.
+			# (멈춘 직후에는 '발판 위' 감지 신호가 한 박자 늦을 수 있어서 같게 처리한다)
+			_dir = 1 if want_top else -1
+			_last_dir = _dir
 			return
 		_dir = -1 if want_top else 1
 		_last_dir = _dir
